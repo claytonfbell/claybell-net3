@@ -7,10 +7,10 @@ services:
     pull_policy: never
     ports:
       # nginx runs on the same host — no need to expose this to the network.
-      - "127.0.0.1:3000:3000"
+      - '127.0.0.1:3000:3000'
     environment:
       NODE_ENV: production
-      PORT: "3000"
+      PORT: '3000'
     restart: unless-stopped
     healthcheck:
       test:

@@ -1,46 +1,48 @@
 {
-  "name": "remix-app-template",
+  "name": "claybell-net3",
   "private": true,
-  "description": "",
-  "license": "",
-  "sideEffects": false,
+  "type": "module",
+  "description": "Claybell Keyboards — a dark archive of custom mechanical keyboards.",
   "scripts": {
-    "build": "cross-env NODE_ENV=production remix build",
-    "dev": "cross-env NODE_ENV=development remix dev",
-    "postinstall": "remix setup node",
-    "start": "cross-env NODE_ENV=production remix-serve build"
+    "images": "node scripts/optimize-images.mjs",
+    "predev": "npm run images",
+    "dev": "vite dev --port 3000",
+    "prebuild": "npm run images",
+    "build": "vite build",
+    "start": "node .output/server/index.mjs",
+    "pretypecheck": "npm run images",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "check": "prettier --check . && npm run typecheck && npm run lint"
   },
   "dependencies": {
-    "@emotion/react": "^11.5.0",
-    "@emotion/styled": "^11.3.0",
-    "@mui/icons-material": "^5.0.5",
-    "@mui/lab": "^5.0.0-alpha.52",
-    "@mui/material": "^5.0.5",
-    "@remix-run/react": "^1.2.3",
-    "@remix-run/serve": "^1.2.3",
-    "cross-env": "^7.0.3",
-    "material-ui-bootstrap": "^5.0.1",
-    "material-ui-pack": "^5.1.4",
-    "react": "^17.0.2",
-    "react-dom": "^17.0.2",
-    "react-easy-cloudinary": "^1.0.3",
-    "react-gravatar": "^2.6.3",
-    "react-gtm-module": "^2.0.11",
-    "react-markdown": "^6.0.3",
-    "remark-mdx-code-meta": "^1.0.0",
-    "remix": "^1.2.3"
+    "@emotion/cache": "^11.14.0",
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "@fontsource-variable/archivo": "^5.2.8",
+    "@fontsource-variable/jetbrains-mono": "^5.2.8",
+    "@mui/icons-material": "^9.6.0",
+    "@mui/material": "^9.6.0",
+    "@tanstack/react-router": "1.172.1",
+    "@tanstack/react-start": "1.170.3",
+    "nitro": "3.0.261211-rc",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
   },
   "devDependencies": {
-    "@remix-run/dev": "^1.2.3",
-    "@remix-run/eslint-config": "^1.2.3",
-    "@types/react": "^17.0.24",
-    "@types/react-dom": "^17.0.9",
-    "@types/react-gravatar": "^2.6.10",
-    "@types/react-gtm-module": "^2.0.1",
-    "eslint": "^8.9.0",
-    "typescript": "^4.5.5"
+    "@tanstack/eslint-config": "0.5.0",
+    "@types/node": "^22.10.2",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^6.0.1",
+    "eslint": "^10.17.0",
+    "prettier": "^3.8.1",
+    "sharp": "^0.34.5",
+    "typescript": "^6.0.2",
+    "vite": "^8.0.0"
   },
   "engines": {
-    "node": ">=14"
+    "node": ">=22.22.0"
   }
 }

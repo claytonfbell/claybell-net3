@@ -1,8 +1,9 @@
 # Install / nginx notes
 
 Docker, the site container, and nginx all live on the **webserver**
-(`root@10.7.7.10`). nginx is the only public entry point: it terminates TLS and
-proxies to the container on `127.0.0.1:3000`.
+(`webserver` is the workstation's SSH alias for `root@10.7.7.10`). nginx is the
+only public entry point: it terminates TLS and proxies to the container on
+`127.0.0.1:3000`. `./deploy.sh` uses the `webserver` alias by default.
 
 `claybell-net3` is one of two containers on this host; `discover-tv-movies` runs
 alongside it on `10.7.7.10:3001` (LAN only, no vhost yet).

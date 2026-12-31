@@ -1,57 +1,27 @@
-# base node image
-FROM node:20-bookworm-slim AS base
+# syntax=docker/dockerfile:1
 
-# Install openssl for Prisma
-#RUN apt-get update && apt-get install -y openssl
+FROM node:24-bookworm-slim AS base
+WORKDIR /app
 
-# set for base and all that inherit from it
-ENV NODE_ENV=production
-
-# Install all node_modules, including dev dependencies
+# Install all dependencies — the image optimizer and Vite build need dev deps.
 FROM base AS deps
+COPY package.json package-lock.json ./
+RUN npm ci --include=dev
 
-RUN mkdir /app
-WORKDIR /app
-
-ADD package.json package-lock.json ./
-RUN npm install --production=false
-# Setup production node_modules
-FROM base AS production-deps
-
-RUN mkdir /app
-WORKDIR /app
-
-COPY --from=deps /app/node_modules /app/node_modules
-ADD package.json package-lock.json ./
-RUN npm prune --production
-
-# Build the app
+# Optimize the photos and build the TanStack Start / Nitro server.
 FROM base AS build
-
-RUN mkdir /app
-WORKDIR /app
-
-COPY --from=deps /app/node_modules /app/node_modules
-
-#ADD prisma .
-#RUN npx prisma generate
-
-ADD . .
+COPY --from=deps /app/node_modules ./node_modules
+COPY . .
 RUN npm run build
 
-# Finally, build the production image with minimal footprint
-FROM base
-
-ENV NODE_ENV=production
-
-RUN mkdir /app
+# Nitro bundles the server and its dependencies into .output, so the runtime
+# image needs nothing but Node and those built files.
+FROM node:24-bookworm-slim AS runtime
 WORKDIR /app
-
-COPY --from=production-deps /app/node_modules /app/node_modules
-#COPY --from=build /app/node_modules/.prisma /app/node_modules/.prisma
-COPY --from=build /app/build /app/build
-COPY --from=build /app/public /app/public
-ADD . .
-
+ENV NODE_ENV=production
+ENV HOST=0.0.0.0
+ENV PORT=3000
+COPY --from=build --chown=node:node /app/.output ./.output
+USER node
 EXPOSE 3000
-CMD ["npm", "run", "start"]
+CMD ["node", ".output/server/index.mjs"]

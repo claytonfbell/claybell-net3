@@ -1,7 +1,19 @@
 node_modules
-
-/.cache
-/build
-/public/build
-.env
 .DS_Store
+dist
+dist-ssr
+*.local
+.env
+.nitro
+.tanstack
+.wrangler
+.cloudflare
+.dev.vars*
+.output
+.vinxi
+__unconfig*
+todos.json
+
+# Built from assets/ by scripts/optimize-images.mjs
+public/images
+src/generated

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Deploy claybell-net3 to the webserver (10.7.7.10), where nginx also runs.
+# Deploy claybell-net3 to the webserver SSH target, where nginx also runs.
 #
 # The app is stateless (no database, no volumes), so a deploy is just:
 # build a linux/amd64 image here, ship it over SSH, and replace the container.
@@ -7,11 +7,11 @@
 # is x86_64 — Docker Desktop emulates the amd64 build.
 #
 # Usage:
-#   ./deploy.sh                   # deploy to root@10.7.7.10
+#   ./deploy.sh                   # deploy via the `webserver` SSH alias
 #   ./deploy.sh root@other.host   # deploy elsewhere
 set -euo pipefail
 
-REMOTE=${1:-root@10.7.7.10}
+REMOTE=${1:-webserver}
 DEST=/opt/claybell-net3
 IMAGE=claybell-net3:latest
 PLATFORM=linux/amd64
@@ -33,11 +33,22 @@ for _ in $(seq 1 40); do
   sleep 1
 done
 
-for path in / /keyboards /portfolio /resume; do
+for path in / /keyboards /keyboards/laser-cut-copper; do
   code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$SMOKE_PORT$path" || true)
   echo "    $path -> $code"
   if [[ "$code" != "200" ]]; then
     echo "!! Smoke test failed on $path — not deploying. Container logs:" >&2
+    docker logs --tail 40 "$SMOKE_NAME" >&2
+    exit 1
+  fi
+done
+
+# The old résumé and portfolio routes must stay gone.
+for path in /resume /portfolio; do
+  code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$SMOKE_PORT$path" || true)
+  echo "    $path -> $code (retired)"
+  if [[ "$code" != "404" ]]; then
+    echo "!! Retired route $path returned $code instead of 404 — not deploying. Container logs:" >&2
     docker logs --tail 40 "$SMOKE_NAME" >&2
     exit 1
   fi

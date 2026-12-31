@@ -1,10 +1,15 @@
-# The image installs its own Linux node_modules and builds its own output —
-# the local copies (macOS binaries, stale 2022 build artifacts) must never
-# land in the image via the trailing `ADD . .` in the Dockerfile.
+# The image installs its own Linux node_modules and builds its own output.
 .git
 .cache
 node_modules
-build
-public/build
+.build
+dist
+dist-ssr
+.output
+.nitro
+.tanstack
+public/images
+src/generated
 .DS_Store
 *.log
+.env
